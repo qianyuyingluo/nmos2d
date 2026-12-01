@@ -1,0 +1,58 @@
+name: Build and publish to PyPI
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Verify the wheel and run the device example
+        shell: python
+        run: |
+          import os
+          import runpy
+          import subprocess
+          import sys
+          from importlib.metadata import version
+          from pathlib import Path
+          from math import isclose
+
+          wheel, = Path("dist").glob("*-win_amd64.whl")
+          subprocess.run([sys.executable, "-m", "pip", "install", str(wheel)], check=True)
+          if os.environ["GITHUB_EVENT_NAME"] == "release":
+              assert os.environ["GITHUB_REF_NAME"] == "v" + version("nmos2d"), "Release tag must match the package version"
+          result = runpy.run_path("docs/downloads/solve_point.py")["point"]
+          assert isclose(result.drain_current_a, 12.7049e-6, rel_tol=1e-4)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
