@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>nmos2d · Python 二维 NMOS 仿真库</title>
+<meta name="description" content="nmos2d 的安装、Python 示例与完整参数参考。交互查看平面 NMOS 剖面、有限体积离散和器件电学特性。">
+<link rel="stylesheet" href="vendor/katex/katex.min.css"><link rel="stylesheet" href="math.css"><link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="model.css">
+<link rel="stylesheet" href="package.css">
+<link rel="stylesheet" href="parameter-reference.css">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="zh-CN" href="zh.html">
+<link rel="alternate" hreflang="x-default" href="index.html">
+<script src="locale.js"></script>
+</head><body>
+<header class="site-header"><div>
+  <a class="wordmark" href="#overview" aria-label="nmos2d 首页"><span class="chip" aria-hidden="true">∿</span>nmos2d</a>
+  <nav aria-label="页面目录"><a href="#quickstart">使用示例</a><a href="#device-model">器件剖面</a><a href="#parameters">参数参考</a><a href="#derivation">数学推导</a></nav>
+  <div class="language-switch" role="group" aria-label="页面语言"><a lang="en" hreflang="en" href="index.html">English</a><a lang="zh-CN" hreflang="zh-CN" href="zh.html" aria-current="page">中文</a></div>
+</div></header>
+<main>
+<section id="overview" class="doc-width package-intro" aria-labelledby="package-title">
+  <div><div class="package-id"><code>nmos2d</code><span>0.2.0</span></div>
+    <h1 id="package-title">二维平面 NMOS 器件仿真</h1>
+    <p>用 Python 设置器件、网格和偏压。C++ 求解器联立求解泊松方程和漂移扩散方程，计算端口电流、栅电荷及器件内部的场分布。</p>
+  </div>
+  <section class="install-box" aria-labelledby="install-title">
+    <div class="doc-title-row"><h2 id="install-title">安装</h2><span>Windows x64 · Python 3.10+</span></div>
+    <a class="download-wheel" href="downloads/nmos2d-0.2.0-py3-none-win_amd64.whl" download>下载 wheel 安装包</a>
+    <p>在下载目录打开终端，运行</p>
+    <pre><code>python -m pip install ./nmos2d-0.2.0-py3-none-win_amd64.whl</code></pre>
+  </section>
+</section>
+<section id="quickstart" class="doc-width quickstart" aria-labelledby="example-title">
+  <div class="example-heading"><h2 id="example-title">单点求解</h2>
+    <p>本例取栅源电压 1.4 V、漏源电压 0.1 V。</p>
+    <a href="downloads/solve_point.py" download>下载 solve_point.py</a>
+    <dl class="call-list" aria-label="计算接口">
+      <div><dt><code>solve</code></dt><dd>求一个直流工作点</dd></div>
+      <div><dt><code>transfer</code></dt><dd>指定漏压和栅压范围，返回转移曲线</dd></div>
+      <div><dt><code>output</code></dt><dd>指定栅压列表和漏压范围，返回输出曲线</dd></div>
+      <div><dt><code>scan</code></dt><dd>传入 <code>ScanBias</code>，计算二维偏压网格并提取电学指标</dd></div>
+      <div><dt><code>characterize</code></dt><dd>传入 <code>Bias</code>，返回伏安曲线、场分布和指标文件所在目录</dd></div>
+    </dl>
+  </div>
+  <div class="source-panel"><div class="source-head"><span>solve_point.py</span><span>Python</span></div>
+    <pre tabindex="0" aria-label="单点求解示例"><code><span class="keyword">import</span> nmos2d
+
+device = nmos2d.Device(
+    gate_length_um=<span class="literal">1.5</span>, width_um=<span class="literal">1.0</span>,
+    oxide_thickness_nm=<span class="literal">10.0</span>, silicon_depth_um=<span class="literal">1.0</span>,
+    source_length_um=<span class="literal">1.0</span>, drain_length_um=<span class="literal">1.0</span>,
+    source_junction_depth_um=<span class="literal">0.2</span>, drain_junction_depth_um=<span class="literal">0.2</span>,
+    substrate_doping_cm3=<span class="literal">1e16</span>, source_doping_cm3=<span class="literal">1e18</span>, drain_doping_cm3=<span class="literal">1e18</span>,
+    silicon_permittivity=<span class="literal">11.7</span>, oxide_permittivity=<span class="literal">3.9</span>,
+    intrinsic_density_cm3=<span class="literal">1e10</span>, temperature_k=<span class="literal">300</span>,
+    electron_mobility_cm2_vs=<span class="literal">1000</span>, hole_mobility_cm2_vs=<span class="literal">450</span>,
+    flat_band_v=-<span class="literal">0.25</span>, gate_work_function_ev=<span class="keyword">None</span>,
+)
+mesh = nmos2d.Mesh(nx=<span class="literal">48</span>, ny_si=<span class="literal">48</span>, ny_ox=<span class="literal">6</span>, surface_refinement_um=<span class="literal">0.010</span>)
+point = nmos2d.solve(device, mesh=mesh, vgs_v=<span class="literal">1.4</span>, vds_v=<span class="literal">0.1</span>)
+print(f&quot;Id = {point.drain_current_a * <span class="literal">1e6</span>:.4f} uA&quot;)</code></pre>
+    <div class="source-output"><span>输出</span><samp>Id = 12.7049 uA</samp></div>
+  </div>
+</section>
+<div id="device-model" class="model-panel">
+<div class="head"><h2>器件剖面</h2><span id="status" class="status" role="status"></span></div>
+<div class="layout"><section class="stage" aria-label="平面 NMOS 参数剖面">
+<div class="bar"><div class="model-tabs" role="group" aria-label="参数标注">
+<button type="button" data-model="length" aria-pressed="true">长度与宽度</button>
+<button type="button" data-model="depth" aria-pressed="false">厚度与结深</button>
+<button type="button" data-model="doping" aria-pressed="false">掺杂浓度</button></div></div>
+<div class="screen"><canvas aria-label="平面 NMOS 剖面，左为源区，右为漏区，中间为栅极和栅氧层，下方为硅衬底。"></canvas></div>
+<dl id="model-values" aria-label="剖面标注"></dl><div class="foot legend"><span class="model-legend-title">载流子运动示意</span><span><i class="symbol">−</i>电子</span><span><i class="symbol hole">+</i>空穴</span></div></section>
+<aside><h3>端口偏置</h3>
+<div class="group"><div class="row"><label for="vg">栅源电压 <code>vgs_v</code></label><output id="og" for="vg"></output></div><input type="range" id="vg" min="0" max="1.4" step=".05" value="1.4"><div class="ends"><span>0 V</span><span>1.4 V</span></div></div>
+<div class="group"><div class="row"><label for="vd">漏源电压 <code>vds_v</code></label><output id="od" for="vd"></output></div><input type="range" id="vd" min="0" max="1" step=".05" value=".1"><div class="ends"><span>0 V</span><span>1.0 V</span></div></div>
+<div class="group mode"><span class="meta">工作点</span><div class="modes"><button data-v="0,0">平衡</button><button data-v=".3,.1">关断</button><button data-v="1.4,.1">导通</button></div></div>
+<div class="actions"><button id="play" class="play"></button><button id="reset" class="reset">复位</button></div></aside></div></div>
+<section id="parameters" class="doc-width parameter-section" aria-labelledby="parameter-title">
+  <h2 id="parameter-title">参数参考</h2>
+  <p>每次计算都传入 <code>Device</code> 和 <code>Mesh</code>。按计算入口填写偏压和提取指标所需的参数。</p>
+  <div id="parameter-reference"></div>
+</section>
+<script src="parameter-reference.js"></script>
+<section id="derivation" aria-labelledby="math-title">
+  <h2 id="math-title">数学推导</h2>
+  <div class="derivation-layout">
+    <div class="chapter-rail">
+      <nav class="chapter-nav" aria-label="推导目录"></nav>
+      <button type="button" id="open-notes" aria-haspopup="dialog" aria-controls="notes-dialog" aria-label="查看手写推导过程">查看手写推导过程</button>
+    </div>
+    <div class="chapters"></div>
+  </div>
+</section></main><script src="model.js"></script><script src="vendor/katex/katex.min.js"></script>
+<script src="device-lesson.js"></script><script src="poisson-math.js"></script><script src="transport-math.js"></script><script src="solver-math.js"></script>
+<dialog id="notes-dialog" aria-labelledby="notes-title">
+  <div class="notes-toolbar">
+    <h2 id="notes-title">手写推导过程</h2>
+    <button type="button" id="notes-close" autofocus>关闭</button>
+  </div>
+  <div class="notes-paper"><img id="notes-image" alt=""></div>
+  <div class="notes-controls">
+    <button type="button" id="notes-prev">上一页</button>
+    <span id="notes-page" aria-live="polite"></span>
+    <button type="button" id="notes-next">下一页</button>
+  </div>
+</dialog>
+<script src="derivation.js"></script><script src="handwritten.js"></script></body></html>

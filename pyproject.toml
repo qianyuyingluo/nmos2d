@@ -1,0 +1,21 @@
+[build-system]
+requires = ["scikit-build-core>=0.11,<2"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "nmos2d"
+version = "0.2.0"
+description = "Two-dimensional drift-diffusion simulation of planar silicon NMOS devices"
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["NMOS", "semiconductor", "drift-diffusion", "finite-volume"]
+
+[project.scripts]
+nmos2d = "nmos2d.api:main"
+
+[tool.scikit-build]
+wheel.py-api = "py3"
+wheel.packages = ["python/nmos2d"]
+sdist.exclude = ["docs/", "output/", "tmp/", "build/", "dist/", ".github/", ".gitignore", "batch/*.py", "batch/*.sh", "batch/mesh_study.cpp", "results/*.py"]
+
+sdist.include = ["examples/planar_nmos.py"]

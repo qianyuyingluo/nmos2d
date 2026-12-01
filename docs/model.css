@@ -1,0 +1,59 @@
+#device-model { scroll-margin-top: 24px; }
+#device-model .head h2 { font-size: clamp(24px, 2.4vw, 32px); letter-spacing: -.035em; }
+#device-model aside h3 { grid-column: 1 / -1; margin: 0; font-size: 18px; }
+#device-model .row code { color: #506383; font: .82em Consolas, monospace; }
+#device-model .row output { white-space: nowrap; flex-shrink: 0; }
+#device-model .stage { container-type: inline-size; min-width: 0; }
+#device-model .screen { min-height: 0; background-color: #fafcff; }
+#device-model .model-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+#device-model .model-tabs button {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #4d5d6f;
+  background: transparent;
+  font: inherit;
+}
+#device-model .model-tabs button:hover { background: #f2f5f9; }
+#device-model .model-tabs button[aria-pressed="true"] {
+  border-color: #aebfdf;
+  background: #edf3ff;
+  color: #174a9e;
+  font-weight: 600;
+}
+#device-model .foot.legend { justify-content: flex-end; }
+#device-model .model-legend-title { margin-right: auto; }
+#model-values {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+}
+@container (max-width: 599px) {
+  #model-values {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    padding: 2px 14px 8px;
+  }
+  #model-values > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #e5eaf0;
+    font-size: 14px;
+  }
+  #model-values > div:last-child { border: none; }
+  #model-values code { display: block; overflow-wrap: anywhere; color: #315b96; font: 13px/1.45 Consolas, monospace; }
+  #model-values dd { margin: 0; color: #273e58; font-variant-numeric: tabular-nums; }
+}
+@media (max-width: 480px) {
+  #device-model .model-tabs button { padding: 6px 9px; font-size: 14px; }
+  #device-model .row label code { display: block; line-height: 1.4; }
+  :lang(en) #device-model aside .group:has(input[type="range"]) { grid-column: 1 / -1; }
+}

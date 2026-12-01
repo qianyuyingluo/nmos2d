@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 124" role="img" aria-label="P, N, E, S, W">
+  <path fill="#edf4ff" d="M42 42h40v40H42z"/>
+  <path fill="none" stroke="#69819d" stroke-width="1.35" d="M42 2h40v40h40v40H82v40H42V82H2V42h40z M42 42h40v40H42z"/>
+  <g text-anchor="middle" dominant-baseline="central" font-family="Cambria,Georgia,serif" font-style="italic" font-size="21" fill="#1f3550">
+    <text x="62" y="22">N</text><text x="22" y="62">W</text><text x="62" y="62">P</text><text x="102" y="62">E</text><text x="62" y="102">S</text>
+  </g>
+</svg>

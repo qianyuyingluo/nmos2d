@@ -1,0 +1,32 @@
+#parameter-reference { border-block-start: 1px solid #d7e0e9; }
+#parameter-reference details { border-block-end: 1px solid #d7e0e9; }
+#parameter-reference summary {
+  display: flex; align-items: center; gap: .65rem; position: relative;
+  padding: .85rem 2rem .85rem 0; cursor: pointer; list-style: none;
+  color: #172a40; font-size: 1rem; font-weight: 650;
+}
+#parameter-reference summary::-webkit-details-marker { display: none; }
+#parameter-reference summary::after {
+  content: ""; position: absolute; right: .5rem; top: 50%;
+  width: .42rem; height: .42rem; border: solid #4b6078; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+}
+#parameter-reference details[open] > summary::after { transform: translateY(-20%) rotate(225deg); }
+#parameter-reference summary:focus-visible { outline: 2px solid #3766a2; outline-offset: -2px; }
+#parameter-reference summary code { color: #53667b; font-size: .8rem; font-weight: 400; }
+#parameter-reference dl { margin: .1rem 0 .9rem; font-size: .9rem; }
+#parameter-reference dl > div {
+  display: grid; grid-template-columns: minmax(14.6rem, 31%) minmax(0, 1fr);
+  align-items: baseline; border-block-start: 1px solid #e4eaf0; padding: .55rem 0; gap: .7rem;
+}
+#parameter-reference dt { overflow-wrap: anywhere; }
+#parameter-reference dt code { color: #1a426f; font-size: .86rem; }
+#parameter-reference dd { display: grid; grid-template-columns: 6rem minmax(0, 1fr); margin: 0; gap: .65rem; line-height: 1.55; }
+#parameter-reference .param-unit { color: #526475; font-size: .82rem; }
+#parameter-reference p { margin: .8rem 0 1rem; color: #46596e; line-height: 1.65; font-size: .88rem; }
+@media (max-width: 680px) {
+  #parameter-reference dl > div { display: block; padding: .7rem 0; }
+  #parameter-reference dd { display: block; margin-block-start: .25rem; }
+  #parameter-reference .param-unit { margin-inline-end: .65rem; }
+  #parameter-reference summary { flex-wrap: wrap; gap: .4rem .7rem; }
+}
