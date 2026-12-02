@@ -14,11 +14,14 @@ pip install nmos2d
 
 ## Run the example
 
-Download [planar_nmos.py](examples/planar_nmos.py) and run it in your working directory. The example specifies the device geometry, material properties, mesh, bias sweep and threshold reference current used to reproduce the paper's calculations.
+Download [planar_nmos.py](https://raw.githubusercontent.com/qianyuyingluo/nmos2d/main/examples/planar_nmos.py) and run it in your working directory. The example specifies the device geometry, material properties, mesh, bias sweep and threshold reference current used to reproduce the paper's calculations.
 
 ```shell
+python -m pip install matplotlib
 python planar_nmos.py
 ```
+
+The example writes one current table and three plots to the `nmos_results` folder beside the script.
 
 To solve a single operating point with your own device and mesh, pass the gate-source and drain-source voltages in volts. The result reports drain current in amperes.
 
