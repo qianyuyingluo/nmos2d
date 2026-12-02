@@ -71,8 +71,8 @@
   .language-switch { margin-inline-start: auto; }
 }
 
-.simulation-plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.simulation-plots { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
 .simulation-plots figure { margin: 0; }
 .simulation-plots img { display: block; width: 100%; height: auto; }
 .simulation-plots figcaption { margin-top: .4rem; }
-@media (max-width: 760px) { .simulation-plots { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .simulation-plots { gap: .5rem; } }
