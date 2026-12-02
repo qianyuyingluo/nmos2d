@@ -59,6 +59,18 @@ print(f&quot;Id = {point.drain_current_a * <span class="literal">1e6</span>:.4f}
     <div class="source-output"><span>Output</span><samp>Id = 12.7049 uA</samp></div>
   </div>
 </section>
+<section id="simulation-example" class="doc-width quickstart">
+  <div class="example-heading"><h2>Simulate the planar NMOS device</h2><a href="downloads/planar_nmos.py" download>Download planar_nmos.py</a></div>
+  <p>Run the downloaded script to save the current table and four figures in the nmos_results folder beside the script.</p>
+  <pre><code>pip install nmos2d matplotlib
+python planar_nmos.py</code></pre>
+  <div class="simulation-plots">
+    <figure><a href="plots/transfer.png"><img src="plots/transfer.png" alt="Transfer curves at drain voltages of 0.1 and 1.0 V" width="640" height="480" loading="lazy"></a><figcaption>Transfer curves at drain voltages of 0.1 and 1.0 V</figcaption></figure>
+    <figure><a href="plots/transfer_log.png"><img src="plots/transfer_log.png" alt="Transfer curves on a logarithmic current scale" width="640" height="480" loading="lazy"></a><figcaption>Transfer curves on a logarithmic current scale</figcaption></figure>
+    <figure><a href="plots/output.png"><img src="plots/output.png" alt="Output curves at four gate voltages" width="640" height="480" loading="lazy"></a><figcaption>Output curves at four gate voltages</figcaption></figure>
+    <figure><a href="plots/device_fields.png"><img src="plots/device_fields.png" alt="On-state device fields at VGS = 1.4 V and VDS = 0.1 V" width="1800" height="1440" loading="lazy"></a><figcaption>On-state device fields at VGS = 1.4 V and VDS = 0.1 V</figcaption></figure>
+  </div>
+</section>
 <div id="device-model" class="model-panel">
 <div class="head"><h2>Device cross-section</h2><span id="status" class="status" role="status"></span></div>
 <div class="layout"><section class="stage" aria-label="Planar NMOS cross-section with parameter labels">
