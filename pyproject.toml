@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "nmos2d"
-version = "0.2.1"
+version = "1.0.0"
 description = "Two-dimensional drift-diffusion simulation of planar silicon NMOS devices"
 readme = "README.md"
 requires-python = ">=3.10"
