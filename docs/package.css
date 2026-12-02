@@ -33,7 +33,7 @@
 .install-box p { margin-top: 13px; }
 .install-box pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 5px 0 0; color: var(--doc-ink); font: 15px/1.55 var(--doc-mono); }
 .quickstart { display: grid; grid-template-columns: minmax(245px, .77fr) minmax(0, 1.6fr); gap: clamp(24px, 4vw, 65px); align-items: start; border-top: 1px solid var(--doc-line); padding-top: clamp(24px, 3.3vw, 44px); }
-.quickstart h2, .parameter-section > h2 { font-size: clamp(25px, 2.6vw, 34px); letter-spacing: -.03em; margin: 0; }
+.simulation-example h2, .quickstart h2, .parameter-section > h2 { font-size: clamp(25px, 2.6vw, 34px); letter-spacing: -.03em; margin: 0; }
 .example-heading p { max-width: 24em; margin: 10px 0; }
 .example-heading a { color: var(--doc-blue); text-underline-offset: 3px; }
 .example-heading kbd { font: 14px var(--doc-mono); color: var(--doc-ink); }
@@ -71,7 +71,8 @@
   .language-switch { margin-inline-start: auto; }
 }
 
-.simulation-plots { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.simulation-example { border-top: 1px solid var(--doc-line); padding-block: 2rem; }
+.simulation-plots { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
 .simulation-plots figure { margin: 0; }
 .simulation-plots img { display: block; width: 100%; height: auto; }
 .simulation-plots figcaption { margin-top: .4rem; }
