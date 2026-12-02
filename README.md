@@ -21,7 +21,7 @@ python -m pip install matplotlib
 python planar_nmos.py
 ```
 
-The example writes one current table and three current plots and a six-panel on-state field map to the `nmos_results` folder beside the script.
+The example writes one current table, three current plots and six individual on-state field maps to the `nmos_results` folder beside the script.
 
 To solve a single operating point with your own device and mesh, pass the gate-source and drain-source voltages in volts. The result reports drain current in amperes.
 

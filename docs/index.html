@@ -61,14 +61,19 @@ print(f&quot;Id = {point.drain_current_a * <span class="literal">1e6</span>:.4f}
 </section>
 <section id="simulation-example" class="doc-width quickstart">
   <div class="example-heading"><h2>Simulate the planar NMOS device</h2><a href="downloads/planar_nmos.py" download>Download planar_nmos.py</a></div>
-  <p>Run the downloaded script to save the current table and four figures in the nmos_results folder beside the script.</p>
+  <p>Run the downloaded script to save the current table and nine figures in the nmos_results folder beside the script.</p>
   <pre><code>pip install nmos2d matplotlib
 python planar_nmos.py</code></pre>
   <div class="simulation-plots">
     <figure><a href="plots/transfer.png"><img src="plots/transfer.png" alt="Transfer curves at drain voltages of 0.1 and 1.0 V" width="640" height="480" loading="lazy"></a><figcaption>Transfer curves at drain voltages of 0.1 and 1.0 V</figcaption></figure>
     <figure><a href="plots/transfer_log.png"><img src="plots/transfer_log.png" alt="Transfer curves on a logarithmic current scale" width="640" height="480" loading="lazy"></a><figcaption>Transfer curves on a logarithmic current scale</figcaption></figure>
     <figure><a href="plots/output.png"><img src="plots/output.png" alt="Output curves at four gate voltages" width="640" height="480" loading="lazy"></a><figcaption>Output curves at four gate voltages</figcaption></figure>
-    <figure><a href="plots/device_fields.png"><img src="plots/device_fields.png" alt="On-state device fields at VGS = 1.4 V and VDS = 0.1 V" width="1800" height="1440" loading="lazy"></a><figcaption>On-state device fields at VGS = 1.4 V and VDS = 0.1 V</figcaption></figure>
+    <figure><a href="plots/potential_V.png"><img src="plots/potential_V.png" alt="Electrostatic potential" width="1080" height="720" loading="lazy"></a><figcaption>Electrostatic potential · On state: VGS = 1.4 V, VDS = 0.1 V</figcaption></figure>
+    <figure><a href="plots/field_V_m.png"><img src="plots/field_V_m.png" alt="Electric field near the interface" width="1080" height="720" loading="lazy"></a><figcaption>Electric field near the interface · On state: VGS = 1.4 V, VDS = 0.1 V</figcaption></figure>
+    <figure><a href="plots/electrons_m3.png"><img src="plots/electrons_m3.png" alt="Electron density" width="1080" height="720" loading="lazy"></a><figcaption>Electron density · On state: VGS = 1.4 V, VDS = 0.1 V</figcaption></figure>
+    <figure><a href="plots/holes_m3.png"><img src="plots/holes_m3.png" alt="Hole density" width="1080" height="720" loading="lazy"></a><figcaption>Hole density · On state: VGS = 1.4 V, VDS = 0.1 V</figcaption></figure>
+    <figure><a href="plots/current_A_m2.png"><img src="plots/current_A_m2.png" alt="Current density" width="1080" height="720" loading="lazy"></a><figcaption>Current density · On state: VGS = 1.4 V, VDS = 0.1 V</figcaption></figure>
+    <figure><a href="plots/net_doping_m3.png"><img src="plots/net_doping_m3.png" alt="Net doping" width="1080" height="720" loading="lazy"></a><figcaption>Net doping · On state: VGS = 1.4 V, VDS = 0.1 V</figcaption></figure>
   </div>
 </section>
 <div id="device-model" class="model-panel">

@@ -80,8 +80,8 @@ panels = [
     ("current_A_m2", "Current density (A/cm$^2$)", 1e-4, "log"),
     ("net_doping_m3", "Net doping (cm$^{-3}$)", 1e-6, "linear"),
 ]
-fig, axes = plt.subplots(3, 2, figsize=(10, 8), layout="constrained")
-for ax, (key, title, scale, norm) in zip(axes.flat, panels):
+for key, title, scale, norm in panels:
+    fig, ax = plt.subplots(figsize=(6, 4), layout="constrained")
     interface = key == "field_V_m"
     values = cells[key] * scale
     if interface:
@@ -93,8 +93,8 @@ for ax, (key, title, scale, norm) in zip(axes.flat, panels):
     ax.set(title=title, xlabel="Lateral position ($\\mu$m)",
            ylabel="Depth (nm)" if interface else "Depth ($\\mu$m)")
     fig.colorbar(image, ax=ax)
-fig.suptitle(f"On state: Vgs = {bias.on_vgs_v:g} V, Vds = {bias.on_vds_v:g} V")
-fig.savefig(folder / "device_fields.png", dpi=180)
-plt.close(fig)
+    fig.suptitle(f"On state: Vgs = {bias.on_vgs_v:g} V, Vds = {bias.on_vds_v:g} V")
+    fig.savefig(folder / f"{key}.png", dpi=180)
+    plt.close(fig)
 
 print(f"Total runtime: {perf_counter() - started:.2f} s")
