@@ -1,12 +1,14 @@
 import csv
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import perf_counter
 
 import matplotlib.pyplot as plt
 import numpy as np
 import nmos2d
 
 WORKERS = 1
+started = perf_counter()
 
 device = nmos2d.Device(
     gate_length_um=1.5, width_um=1.0, oxide_thickness_nm=10.0, silicon_depth_um=1.0,
@@ -94,3 +96,5 @@ for ax, (key, title, scale, norm) in zip(axes.flat, panels):
 fig.suptitle(f"On state: Vgs = {bias.on_vgs_v:g} V, Vds = {bias.on_vds_v:g} V")
 fig.savefig(folder / "device_fields.png", dpi=180)
 plt.close(fig)
+
+print(f"Total runtime: {perf_counter() - started:.2f} s")
