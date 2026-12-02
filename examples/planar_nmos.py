@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import matplotlib.pyplot as plt
+import numpy as np
 import nmos2d
 
 WORKERS = 1
@@ -29,7 +30,8 @@ bias = nmos2d.ScanBias(
 folder = Path(__file__).resolve().parent / "nmos_results"
 folder.mkdir(exist_ok=True)
 with TemporaryDirectory() as temp:
-    scan = nmos2d.scan(device, mesh=mesh, bias=bias, workers=WORKERS, output_dir=temp)
+    scan = nmos2d.scan(device, mesh=mesh, bias=bias, workers=WORKERS, save_fields=True, output_dir=temp)
+    fields = np.genfromtxt(scan.points_csv.with_name("fields_on.csv"), delimiter=",", names=True)
     with scan.points_csv.open(newline="") as file:
         rows = [row for row in csv.DictReader(file) if row["kind"] == "iv"]
 
@@ -64,3 +66,31 @@ def plot_curves(filename, x, fixed, voltages, log_scale=False):
 plot_curves("transfer.png", "Vgs_V", "Vds_V", [bias.transfer_vds_v, bias.high_vds_v])
 plot_curves("transfer_log.png", "Vgs_V", "Vds_V", [bias.transfer_vds_v, bias.high_vds_v], True)
 plot_curves("output.png", "Vds_V", "Vgs_V", [0.8, 1.0, 1.2, 1.4])
+
+cells = fields.reshape(-1, mesh.nx)
+x = np.r_[cells["x_left_um"][0], cells["x_right_um"][0, -1]]
+y = np.r_[cells["y_top_um"][:, 0], cells["y_bottom_um"][-1, 0]]
+panels = [
+    ("potential_V", "Electrostatic potential (V)", 1, "linear"),
+    ("field_V_m", "Interface electric field ($10^5$ V/cm)", 1e-7, "linear"),
+    ("electrons_m3", "Electron density (cm$^{-3}$)", 1e-6, "log"),
+    ("holes_m3", "Hole density (cm$^{-3}$)", 1e-6, "log"),
+    ("current_A_m2", "Current density (A/cm$^2$)", 1e-4, "log"),
+    ("net_doping_m3", "Net doping (cm$^{-3}$)", 1e-6, "linear"),
+]
+fig, axes = plt.subplots(3, 2, figsize=(10, 8), layout="constrained")
+for ax, (key, title, scale, norm) in zip(axes.flat, panels):
+    interface = key == "field_V_m"
+    values = cells[key] * scale
+    if interface:
+        outside_gate = (cells["x_um"] < device.source_length_um) | (
+            cells["x_um"] > device.source_length_um + device.gate_length_um)
+        values = np.where((cells["y_um"] < 0) & outside_gate, np.nan, values)
+    image = ax.pcolormesh(x, y * (1000 if interface else 1), values, norm=norm)
+    ax.set_ylim((min(60, y[-1] * 1000), y[0] * 1000) if interface else (y[-1], 0))
+    ax.set(title=title, xlabel="Lateral position ($\\mu$m)",
+           ylabel="Depth (nm)" if interface else "Depth ($\\mu$m)")
+    fig.colorbar(image, ax=ax)
+fig.suptitle(f"On state: Vgs = {bias.on_vgs_v:g} V, Vds = {bias.on_vds_v:g} V")
+fig.savefig(folder / "device_fields.png", dpi=180)
+plt.close(fig)
