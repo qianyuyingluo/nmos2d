@@ -1,64 +1,70 @@
-# nmos2d · 二维平面 NMOS 器件仿真
+# nmos2d · 2D planar NMOS simulation
 
-[Documentation](https://qianyuyingluo.github.io/nmos2d/) · [中文文档](https://qianyuyingluo.github.io/nmos2d/zh.html)
+[Documentation](https://qianyuyingluo.github.io/nmos2d/) · [Chinese documentation](https://qianyuyingluo.github.io/nmos2d/zh.html) · [PyPI](https://pypi.org/project/nmos2d/)
 
-nmos2d 在硅和栅氧层的二维网格上联立求解泊松方程与载流子漂移扩散方程，计算端口电流、栅电荷及器件内部的物理场。Python 接口调用随 wheel 安装的 C++ 求解器，运行时只依赖 Python 标准库。
+nmos2d computes terminal currents, gate charge and internal fields for a planar NMOS transistor. Its C++ solver couples Poisson's equation in the silicon and gate oxide with the carrier drift–diffusion equations in the silicon. The Python interface uses only the standard library.
 
-## 安装与发行示例
+## Installation
 
-Windows x64，Python 3.10 及以上：
+The Windows x64 wheel includes the solver and supports Python 3.10 or later.
 
-```powershell
-python -m pip install .\nmos2d-0.2.0-py3-none-win_amd64.whl
+```shell
+pip install nmos2d
 ```
 
-发行示例 `examples/planar_nmos.py` 显式填写论文的器件、网格、偏压和阈值提取电流。将示例复制到工作目录，在 IDLE 中打开后按 F5 运行。安装 wheel 后可在 PowerShell 中复制示例：
+## Run the example
 
-```powershell
-python -c "from importlib.metadata import distribution; from shutil import copyfile; f = next(p for p in distribution('nmos2d').files if p.name == 'planar_nmos.py'); copyfile(f.locate(), 'planar_nmos.py')"
+Download [planar_nmos.py](examples/planar_nmos.py) and run it in your working directory. The example specifies the device geometry, material properties, mesh, bias sweep and threshold reference current used to reproduce the paper's calculations.
+
+```shell
+python planar_nmos.py
 ```
 
-各计算入口都要求传入 `device` 和 `mesh`。例如，使用自己填写的器件和网格求单个工作点：
+To solve a single operating point with your own device and mesh, pass the gate-source and drain-source voltages in volts. The result reports drain current in amperes.
 
 ```python
-point = nmos2d.solve(device, mesh=mesh, vgs_v=vg, vds_v=vd)
+import nmos2d
+
+point = nmos2d.solve(device, mesh=mesh, vgs_v=1.4, vds_v=0.1)
 print(point.drain_current_a)
 ```
 
-## 器件与网格
+## Device and mesh
 
-创建 `Device` 时按下表填写。平带电压和栅功函数均须显式传入，其中一项填数值，另一项填 `None`。衬底接源极。
+Supply every field when constructing a `Device`. The substrate is tied to the source.
 
-| Device 参数 | 含义 |
+| Device fields | Meaning and units |
 | --- | --- |
-| `gate_length_um`, `width_um` | 栅长、垂直于二维剖面的沟道宽度，µm |
-| `oxide_thickness_nm`, `silicon_depth_um` | 栅氧厚度（nm）、硅区深度（µm） |
-| `source_length_um`, `drain_length_um` | 源区、漏区横向长度，µm。总长由源长、栅长和漏长相加得到，栅极居中 |
-| `source_junction_depth_um`, `drain_junction_depth_um` | 源结、漏结深度，µm |
-| `substrate_doping_cm3`, `source_doping_cm3`, `drain_doping_cm3` | 衬底受主、源区施主、漏区施主浓度，cm⁻³ |
-| `intrinsic_density_cm3`, `temperature_k` | 本征载流子浓度（cm⁻³）、温度（K） |
-| `silicon_permittivity`, `oxide_permittivity` | 硅和栅氧的相对介电常数 |
-| `electron_mobility_cm2_vs`, `hole_mobility_cm2_vs` | 电子和空穴迁移率，cm²/(V·s) |
-| `flat_band_v`, `gate_work_function_ev` | 平带电压（V）或栅功函数（eV），二选一 |
+| `gate_length_um`, `width_um` | Gate length and channel width perpendicular to the cross-section (µm) |
+| `oxide_thickness_nm`, `silicon_depth_um` | Gate oxide thickness (nm) and silicon depth (µm) |
+| `source_length_um`, `drain_length_um` | Lateral source and drain lengths (µm). The total length is the sum of the source, gate and drain lengths. |
+| `source_junction_depth_um`, `drain_junction_depth_um` | Source and drain junction depths (µm) |
+| `substrate_doping_cm3`, `source_doping_cm3`, `drain_doping_cm3` | Substrate acceptor concentration and source and drain donor concentrations (cm⁻³) |
+| `intrinsic_density_cm3`, `temperature_k` | Intrinsic carrier concentration (cm⁻³) and temperature (K) |
+| `silicon_permittivity`, `oxide_permittivity` | Relative permittivities of silicon and the gate oxide |
+| `electron_mobility_cm2_vs`, `hole_mobility_cm2_vs` | Electron and hole mobilities (cm²/(V·s)) |
+| `flat_band_v`, `gate_work_function_ev` | Flat-band voltage (V) or gate work function (eV). Supply a value for one and explicitly set the other to `None`. |
 
-创建 `Mesh` 时填写 `nx`、`ny_si`、`ny_ox` 和 `surface_refinement_um`，分别是横向列数、硅层数、栅氧层数和表面加密深度（µm）。深度填 0 可关闭表面加密。
+For `Mesh`, supply the lateral column count (`nx`), silicon layer count (`ny_si`), oxide layer count (`ny_ox`) and surface refinement depth (`surface_refinement_um`, in µm). Set the refinement depth to zero to disable surface refinement.
 
-## 计算接口
+## Simulation API
 
-| 接口 | 除器件和网格外的仿真输入 |
+Each function requires a device and a mesh.
+
+| Function | Additional simulation inputs |
 | --- | --- |
-| `solve` | 单个工作点的 `vgs_v` 和 `vds_v` |
-| `transfer` | 固定 `vds_v` 及栅压起点、终点、步长 |
-| `output` | `gate_voltages_v` 以及漏压起点、终点、步长 |
-| `scan` | `bias=ScanBias(...)`，包含栅漏扫描起止值与步长、开关态栅漏电压、低/高漏压、差分半步长和阈值参考电流（A） |
-| `characterize` | `bias=Bias(...)`，在上述参数基础上填写输出曲线的栅压列表和静电计算的栅压 `electrostatic_gate_v` |
+| `solve` | Gate-source and drain-source voltages for one operating point |
+| `transfer` | Fixed drain voltage and the start, stop and step of the gate-voltage sweep |
+| `output` | Gate voltages (`gate_voltages_v`) and the start, stop and step of the drain-voltage sweep |
+| `scan` | A `ScanBias` with gate and drain sweep ranges and steps, on/off bias points, low and high drain biases, finite-difference half-steps and a threshold reference current (A) |
+| `characterize` | A `Bias` with the scan settings, a list of gate voltages for the output curves and the gate voltage for the electrostatic calculation (`electrostatic_gate_v`) |
 
-`scan` 用栅压和漏压的笛卡尔积生成直流点，并在导通栅压、高漏压处取四个差分点。开关态和两条转移曲线的取样电压须落在扫描网格上。扫描结果包含端口电流、栅电荷、收敛状态和残差。设置 `save_fields=True` 可导出开关态及高漏压分布。`characterize` 输出伏安曲线、场分布和电学指标。
+`scan` evaluates every combination of gate and drain voltage, plus four finite-difference points around the on-state gate voltage and high drain voltage. The on/off points and both transfer-curve drain voltages must lie on the scan grid. Results include terminal currents, gate charge, convergence status and residuals. Set `save_fields=True` to export field distributions at the on, off and high-drain-bias points.
 
-支持并行的接口默认使用一个线程，传入 `workers=N` 可指定线程数。`scan` 和 `characterize` 的 `output_dir` 用于保存 CSV，省略时创建临时目录。
+`characterize` produces current–voltage curves, field distributions and device metrics. Both `scan` and `characterize` write CSV files to `output_dir` or create a temporary directory when it is omitted. Functions that support parallel execution use one worker by default. Pass `workers=N` to select the worker count.
 
-## 命令行与源码安装
+## Command line and source builds
 
-`nmos2d --help` 显示命令格式。命令行计算需使用 `--stdin-config`，从标准输入按行读取参数名和值。名称与 Python 接口的字段一致，栅功函数和平带电压只写选用的一项。
+Run `nmos2d --help` for command syntax. For command-line simulations, use `--stdin-config` to read parameter names and values line by line from standard input. Use the Python field names and include only the selected gate work function or flat-band voltage.
 
-从源码构建需要 C++17 编译器。在项目根目录运行 `python -m pip install .`。
+To build from source, install a C++17 compiler and run `python -m pip install .` from the repository root.
